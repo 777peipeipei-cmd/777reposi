@@ -19,6 +19,8 @@ const places = ps.length ? ps.map(Number) : [4, 1, 24, 15, 12];
       const lab = (t.match(/\d{4}\/\d{1,2}\/\d{1,2}[\s\S]{0,5}?/) && t.match(/(初日|\d+日目|最終日)\d{4}\/\d{1,2}\/\d{1,2}/));
       const all = [...t.matchAll(/\d{1,2}\/\d{1,2}\n(初日|\d+日目|最終日)/g)].map(x => x[1]);
       console.log(pn, 'day', lab ? lab[1] : '?', `${lab ? (lab[1] === '初日' ? 1 : lab[1] === '最終日' ? all.length : parseInt(lab[1])) : '?'}/${all.length || '?'}`);
+      const stop = [...t.matchAll(/(\d{1,2}\/\d{1,2})\n(中止|順延)/g)].map(x => x[1] + x[2]);
+      if (stop.length) console.log(pn, 'stop', stop.join(' '), '（節の日程に中止・順延あり。今日が入っていれば予想しない）');
     }
     await p.waitForTimeout(1500);
   }

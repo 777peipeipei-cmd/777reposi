@@ -4,7 +4,7 @@
 データは kyoteibiyori.com から取得（アクセスは1レースあたり数回、間隔を空ける）。
 
 ## スクリプト
-- `node live/schedule.js YYYYMMDD` … 5場のその日のレース番号・締切・レース名（開催なしは `none`）
+- `node live/schedule.js YYYYMMDD` … 5場のその日のレース番号・締切・レース名（開催なしは `none`）。`day` 行で節の何日目か、`stop` 行で節の中止・順延の日を出す（11/29 追加）
 - `bash live/pre5_wait.sh <場> <R> <YYYYMMDD> <出力>` … 周回タイムが出るまで60秒おきに最大6回 `pre5.js` を取り直す（予想はこちら）
 - `node live/pre5.js <場> <R> <YYYYMMDD> <出力>` … 展示（周回・周り足・直線・展示ST・チルト）・進入・潮・気象・3連単オッズ。**展示の表の列は進入順**。`===進入順の枠番`（枠なりかどうか）と `===欠場の疑い` の行も出す（11/22 追加）
 - `node live/card.js <場> <R> <YYYYMMDD> <出力>` → `python3 -I live/card_sum.py <出力>` … 出走表の要約（級別・勝率・当地・直近1か月・SG/G1・得点率・平均ST・モーター2連・事故率・選手の色）
