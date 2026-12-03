@@ -23,3 +23,18 @@ for name, d0 in (('5場', A), ('住之江', A[A.jcd == 12])):
     show('  + 4号艇カド得意 & 展示1〜2位', (d0.b4kado >= 5) & (d0.b4exr <= 2), d0)
     show('  + 4号艇カド得意 & 展示1〜2位 & 1号艇展示1位', (d0.b4kado >= 5) & (d0.b4exr <= 2) & (d0.b1exr == 1), d0)
     show('  + 4号艇展示1〜2位（色を問わず）', d0.b4exr <= 2, d0)
+
+# 12/02 11R の追加確認: 1号艇モーター30%未満・2号艇ST遅い（1年分の平均ST 0.19以上、st_raw から計算）
+B2 = pd.read_csv('/tmp/mbrace/out_all/boats.csv', low_memory=False, usecols=['date','jcd','race','waku','racer','st_raw'])
+B2['st'] = pd.to_numeric(B2.st_raw, errors='coerce')
+B2.loc[(B2.st < 0) | (B2.st > 1), 'st'] = None
+avg = B2.groupby('racer').st.mean().rename('avgst')
+b2 = B2[B2.waku == 2].join(avg, on='racer')[['date','jcd','race','avgst']]
+A2 = A.merge(b2, on=['date','jcd','race'], how='left')
+for name, d0 in (('5場', A2), ('住之江', A2[A2.jcd == 12])):
+    print(f'--- {name}（12/02 11R の条件）')
+    show('  + 1号艇モーター30%未満', d0.b1mot < 30, d0)
+    show('  + 2号艇ST遅い(平均0.19以上)', d0.avgst >= 0.19, d0)
+    show('  + 1号艇モーター30%未満 & 2号艇ST遅い', (d0.b1mot < 30) & (d0.avgst >= 0.19), d0)
+    show('  + 4号艇カド得意 & 1号艇モーター30%未満', (d0.b4kado >= 5) & (d0.b1mot < 30), d0)
+    show('  + 4号艇カド得意 & 2号艇ST遅い', (d0.b4kado >= 5) & (d0.avgst >= 0.19), d0)
