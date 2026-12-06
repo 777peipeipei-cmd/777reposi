@@ -1,12 +1,14 @@
 """1日の結果を、場ごと・レースごとの表と、場ごとの合計表（Markdown）で出す。
-usage: python3 -I live/day_summary.py YYYYMMDD [YYYYMMDD ...]
+usage: python3 -I live/day_summary.py [--short] YYYYMMDD [YYYYMMDD ...]
+  --short: 見送りのレースを場ごとに1行にまとめる（使用トークン削減）。
   notes/picks/<日付>*.tsv を読む（列は見出しの名前で探すので、日によって列が違っても読める）。
   日付を複数渡すと、場ごとの合計はその期間の合計になる。
 """
 import csv, glob, os, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-dates = sys.argv[1:]
+short = '--short' in sys.argv
+dates = [a for a in sys.argv[1:] if a != '--short']
 if not dates:
     sys.exit(__doc__)
 
@@ -58,8 +60,14 @@ for v in order:
     print('| ' + ('日 | ' if len(dates) > 1 else '') + 'R | 分類 | 買い目 | 結果 | 3連単 | 投資 | 払戻 | 収支 |')
     print('|' + ('---|' if len(dates) > 1 else '') + '---|---|---|---|---|---|---|---|')
     inv = ret = hit = n = man = 0
+    skip = []
     for r in sorted(vr, key=lambda r: (r['_date'], num(r['R']))):
         i, p = num(r.get('投資')), num(r.get('払戻'))
+        if short and i == 0:
+            pay = num(r.get('3連単配当'))
+            skip.append(f'{r["R"]}R {r.get("1着-2着-3着", "")}' + ('（万舟）' if pay >= 10000 else ''))
+            man += pay >= 10000
+            continue
         pay = num(r.get('3連単配当'))
         cls = r.get('分類', '')
         if r.get('荒れ要素数'):
@@ -69,6 +77,8 @@ for v in order:
         print('| ' + (f'{r["_date"][4:6]}/{r["_date"][6:]} | ' if len(dates) > 1 else '')
               + f'{r["R"]} | {cls} | {kaime(r)} | {res} {mark} | {pay:,}{"（万舟）" if pay >= 10000 else ""} | {i:,} | {p:,} | {p - i:+,} |')
         inv += i; ret += p; hit += p > 0; n += i > 0; man += pay >= 10000
+    if skip:
+        print('| ' + ('| ' if len(dates) > 1 else '') + f'見送り{len(skip)}R | | | ' + ' '.join(skip) + ' | | 0 | 0 | 0 |')
     print(f'| **計** | | | {hit}/{n} 的中 | 万舟{man}本 | **{inv:,}** | **{ret:,}** | **{ret - inv:+,}** |' if len(dates) == 1 else
           f'| **計** | | | | {hit}/{n} 的中 | 万舟{man}本 | **{inv:,}** | **{ret:,}** | **{ret - inv:+,}** |')
     print()
