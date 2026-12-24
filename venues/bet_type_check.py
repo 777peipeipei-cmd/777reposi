@@ -1,7 +1,8 @@
 """券種×条件の回収率を1年分の公式データで調べる。前半で選び後半で確かめる（後づけの当たりを避ける）。
-usage: python3 -I venues/bet_type_check.py   （/tmp/mbrace/out_all が必要。直前オッズは無いので「6倍未満を買わない」は再現できない）"""
+usage: python3 -I venues/bet_type_check.py [検証の開始日 YYYYMMDD データのフォルダ/]   （/tmp/mbrace/out_all が必要。直前オッズは無いので「6倍未満を買わない」は再現できない）"""
 import pandas as pd, numpy as np, itertools, os
-P='/tmp/mbrace/out_all/'
+import sys
+P=sys.argv[2] if len(sys.argv)>2 else '/tmp/mbrace/out_all/'
 B=pd.read_csv(P+'boats.csv',low_memory=False);RC=pd.read_csv(P+'races.csv',low_memory=False,dtype=str)
 K=['date','jcd','race']
 for d in(B,RC):
@@ -57,7 +58,7 @@ if len(sys.argv)>1:   # 検証: 指定日以降だけを、選んだ組み合わ
         line(c,C[c].fillna(False).values&H,bs)
     V={'桐生':1,'平和島':4,'住之江':12,'丸亀':15,'大村':24};buy=set();inv=pay=0;ks=set(zip(D.date,D.jcd,D.race))
     for f in glob.glob(here+'/notes/picks/*.tsv'):
-        if 'user' in f:continue
+        if '_user' in os.path.basename(f):continue
         for r in csv.DictReader(open(f,encoding='utf-8'),delimiter='\t'):
             try:i=int(float((r.get('投資')or'0').replace(',','')));k=(int(os.path.basename(f)[:8]),V[r['場']],int(r['R']))
             except Exception:continue
