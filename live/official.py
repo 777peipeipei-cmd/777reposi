@@ -83,6 +83,10 @@ def card(j, r, hd):
         print(w, reg, cls, name.replace(' ', ''), age, f, ast, nw, n2, lw, l2, m2, b2, '|', '/'.join(mk) or ('普通' if rr else '-'))
 
 
+def cancelled(s):
+    return any('レース中止' in h.get_text() for h in s.select('h3'))
+
+
 def pre(j, r, hd, combos):
     s = get('beforeinfo', jcd=j, rno=r, hd=hd)
     ex = []
@@ -92,7 +96,9 @@ def pre(j, r, hd, combos):
         ex.append((w, q.group(1).replace(' ', '') if q else '?', float(q.group(3)) if q and q.group(3) else None, q.group(4) if q else '?'))
     ts = sorted(e[2] for e in ex if e[2])
     if not ts:
-        print('展示 まだ'); return
+        if cancelled(get('raceresult', jcd=j, rno=r, hd=hd)):
+            print('レース中止'); return
+        print('展示 まだ', '（締切が変更されている。schedule を取り直す）' if '締切予定時刻が変更' in text(s) else ''); return
     print('枠 名前 展示 順位 2位との差 チルト')
     for w, n, t, tl in ex:
         rank = (ts.index(t) + 1) if t else '-'
@@ -126,6 +132,8 @@ def res(j, hd):
         s = get('raceresult', jcd=j, rno=r, hd=hd)
         x = text(s)
         m = re.search(r'3連単 (\d) - (\d) - (\d) ¥([\d,]+) (\d+)', x)
+        if not m and cancelled(s):
+            print(r, 'レース中止'); continue
         if not m:
             print(r, '未確定'); break
         q = re.search(r'3連複 (\d) = (\d) = (\d) ¥([\d,]+)', x)
